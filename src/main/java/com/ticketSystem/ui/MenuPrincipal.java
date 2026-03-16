@@ -1,5 +1,6 @@
 package com.ticketSystem.ui;
 
+import com.ticketSystem.application.*;
 import com.ticketSystem.config.ApplicationConfig;
 import com.ticketSystem.enums.EstadoOperacional;
 import com.ticketSystem.enums.Prioridad;
@@ -17,7 +18,13 @@ public class MenuPrincipal {
     private Scanner t = new Scanner(System.in);
 
     ApplicationConfig config = new ApplicationConfig();
-    TicketService ticketService = config.ticketService();
+    CreateTicketUseCase createTicketUseCase = config.createTicketUseCase();
+    ListTicketUseCase listTicketUseCase = config.listTicketUseCase();
+    GetTicketByUseCase getTicketByUseCase = config.getTicketByUseCase();
+    UpdateTicketStatusUseCase updateTicketStatusUseCase = config.updateTicketStatusUseCase();
+    UpdateTicketPriorityUseCase updateTicketPriorityUseCase = config.updateTicketPriorityUseCase();
+    DeleteTicketUseCase deleteTicketUseCase = config.deleteTicketUseCase();
+    TicketStatisticsUseCase ticketStatisticsUseCase = config.ticketStatisticsUseCase();
 
     public void muestraMenu(){
         boolean salir = false;
@@ -43,7 +50,6 @@ public class MenuPrincipal {
         t.close();
     }
 
-
     // ---------------- UI METHODS ------------------
 
     private void crearTicketUI(){
@@ -53,12 +59,12 @@ public class MenuPrincipal {
         System.out.print("Descripción: ");
         String descripcion = t.nextLine();
 
-        Ticket ticket = ticketService.crearTicket(titulo, descripcion);
+        Ticket ticket = createTicketUseCase.execute(titulo, descripcion);
         System.out.println("Ticket creado con Id: " + ticket.getIdTicket());
     }
 
     private void listarTicketUI(){
-        List<Ticket> tickets = ticketService.listarTicket();
+        List<Ticket> tickets = listTicketUseCase.execute();
 
         if (tickets.isEmpty()){
             System.out.println("No hay tickets.");
@@ -71,10 +77,10 @@ public class MenuPrincipal {
         System.out.print("ID del ticket: ");
         int id = Integer.parseInt(t.nextLine());
 
-        Ticket ticket = ticketService.buscarTicketId(id);
+        Ticket ticket = getTicketByUseCase.execute(id);
 
         if (ticket == null){
-            System.out.println("No encontrado.");
+            System.out.println("Ticket no encontrado.");
         }else {
             ticket.mostrarDetalle();
         }
@@ -88,7 +94,7 @@ public class MenuPrincipal {
         EstadoOperacional estado = EstadoOperacional.valueOf(t.nextLine().toUpperCase().replace(" ", "_"));
 
         try {
-            ticketService.cambiarEstadodeTicket(id, estado);
+            updateTicketStatusUseCase.execute(id,estado);
             System.out.println("Estado actualizado");
         }catch (RuntimeException e) {
             System.out.println(e.getMessage());
@@ -104,7 +110,7 @@ public class MenuPrincipal {
         Prioridad prioridad = Prioridad.valueOf(t.nextLine().toUpperCase());
 
         try {
-            ticketService.cambiarPrioridadTicket(id, prioridad);
+            updateTicketPriorityUseCase.execute(id, prioridad);
             System.out.println("Prioridad actualizado");
         }catch (RuntimeException e) {
             System.out.println(e.getMessage());
@@ -112,7 +118,7 @@ public class MenuPrincipal {
     }
 
     private void mostrarEstadisticasUI(){
-        Map<String, Integer> stats = ticketService.obtenerEstadisticas();
+        Map<String, Integer> stats = ticketStatisticsUseCase.execute();
 
         System.out.println("TOTAL: " + stats.get("TOTAL"));
         System.out.println("ABIERTOS: " + stats.get("ABIERTOS"));
@@ -128,7 +134,7 @@ public class MenuPrincipal {
         int id = Integer.parseInt(t.nextLine());
 
         try {
-            ticketService.eliminarTicket(id,usuarioActual);
+            deleteTicketUseCase.execute(id, usuarioActual);
             System.out.println("Ticket eliminado");
         }catch (RuntimeException e) {
             System.out.println(e.getMessage());

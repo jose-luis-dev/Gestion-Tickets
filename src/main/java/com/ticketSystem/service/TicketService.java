@@ -51,7 +51,7 @@ public class TicketService {
     }
 
     // Eliminar el ticket "Solo ADMIN"
-    public void eliminarTicket(int idTicket, Usuario usuarioActual){
+    public boolean eliminarTicket(int idTicket, Usuario usuarioActual){
 
         if (usuarioActual.getRol() != RolUsuario.ADMIN) {
             throw new UnsupportedOperationException(
@@ -61,24 +61,28 @@ public class TicketService {
         // validamos existencia
         buscarTicketId(idTicket);
         ticketRepository.eliminarLogico(idTicket);
+        return true;
     }
 
     // Cambiar el estado del ticket setEstadoActual ABIERTO, EN_PROCESO, FINALIZADO
-    public void cambiarEstadodeTicket(int idTicket, EstadoOperacional nuevoEstado){
+    public boolean cambiarEstadodeTicket(int idTicket, EstadoOperacional nuevoEstado){
 
         Ticket ticketEncontrado = buscarTicketId(idTicket);
 
         ticketEncontrado.setEstadoOperacionalActual(nuevoEstado);
         ticketRepository.actualizar(ticketEncontrado);
+        return true;
     }
 
     // Cambiar la prioridad del ticket setPrioridadActual ALTA, MEDIA, BAJA
-    public void cambiarPrioridadTicket(int idTicket, Prioridad prioridad){
+    public boolean cambiarPrioridadTicket(int idTicket, Prioridad prioridad){
 
         Ticket ticketEncontrado = buscarTicketId(idTicket);
 
         ticketEncontrado.setPrioridadActual(prioridad);
         ticketRepository.actualizar(ticketEncontrado);
+
+        return true;
     }
 
     // Mostrar estadisticas de los tickets
