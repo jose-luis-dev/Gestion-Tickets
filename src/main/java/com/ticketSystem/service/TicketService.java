@@ -3,22 +3,21 @@ package com.ticketSystem.service;
 import com.ticketSystem.enums.EstadoOperacional;
 import com.ticketSystem.enums.Prioridad;
 import com.ticketSystem.enums.RolUsuario;
+import com.ticketSystem.exception.TicketNotFoundException;
 import com.ticketSystem.model.Ticket;
 import com.ticketSystem.model.Usuario;
 import com.ticketSystem.repository.ITicketRepository;
-import com.ticketSystem.repository.TicketRepository;
-import com.ticketSystem.repository.TicketRepositoryJdbc;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class TicketService {
-    // Almacenar ticket desde un ArrayList
-    private ITicketRepository ticketRepository;
 
-    public TicketService() {
-        this.ticketRepository = new TicketRepositoryJdbc();
+    private final ITicketRepository ticketRepository;
+
+    public TicketService(ITicketRepository ticketRepository){
+        this.ticketRepository = ticketRepository;
     }
 
     // Creacion de ticket
@@ -42,46 +41,44 @@ public class TicketService {
         return ticketRepository.listarTickets();
     }
 
-    // Metodo para obtener el id del ticket
-    private Ticket obtenerTicketPorId(int idTicket){
-        return ticketRepository.buscarPorId(idTicket);
-    }
-
     // Busqueda por Id del ticket
     public Ticket buscarTicketId(int idTicket){
-        return ticketRepository.buscarPorId(idTicket);
+        Ticket ticket = ticketRepository.buscarPorId(idTicket);
+        if (ticket == null) {
+            throw new TicketNotFoundException(idTicket);
+        }
+        return ticket;
     }
 
     // Eliminar el ticket "Solo ADMIN"
-    public boolean eliminarTicket(int idTicket, Usuario usuarioActual){
-        if (usuarioActual.getRol() != RolUsuario.ADMIN){
-            return false;
+    public void eliminarTicket(int idTicket, Usuario usuarioActual){
+
+        if (usuarioActual.getRol() != RolUsuario.ADMIN) {
+            throw new UnsupportedOperationException(
+                    "No tienes permisos para eliminar tickets"
+            );
         }
+        // validamos existencia
+        buscarTicketId(idTicket);
         ticketRepository.eliminarLogico(idTicket);
-        return true;
     }
 
     // Cambiar el estado del ticket setEstadoActual ABIERTO, EN_PROCESO, FINALIZADO
-    public boolean cambiarEstadodeTicket(int idTicket, EstadoOperacional nuevoEstado){
+    public void cambiarEstadodeTicket(int idTicket, EstadoOperacional nuevoEstado){
 
-        Ticket ticketEncontrado = ticketRepository.buscarPorId(idTicket);
-
-        if (ticketEncontrado == null) return false;
+        Ticket ticketEncontrado = buscarTicketId(idTicket);
 
         ticketEncontrado.setEstadoOperacionalActual(nuevoEstado);
         ticketRepository.actualizar(ticketEncontrado);
-        return true;
     }
 
     // Cambiar la prioridad del ticket setPrioridadActual ALTA, MEDIA, BAJA
-    public boolean cambiarPrioridadTicket(int idTicket, Prioridad prioridad){
+    public void cambiarPrioridadTicket(int idTicket, Prioridad prioridad){
 
-        Ticket ticketEncontrado = obtenerTicketPorId(idTicket);
+        Ticket ticketEncontrado = buscarTicketId(idTicket);
 
-        if (ticketEncontrado ==null) return false;
         ticketEncontrado.setPrioridadActual(prioridad);
         ticketRepository.actualizar(ticketEncontrado);
-        return true;
     }
 
     // Mostrar estadisticas de los tickets

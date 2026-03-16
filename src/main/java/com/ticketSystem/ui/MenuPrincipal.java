@@ -1,5 +1,6 @@
 package com.ticketSystem.ui;
 
+import com.ticketSystem.config.ApplicationConfig;
 import com.ticketSystem.enums.EstadoOperacional;
 import com.ticketSystem.enums.Prioridad;
 import com.ticketSystem.enums.RolUsuario;
@@ -14,7 +15,9 @@ import java.util.Scanner;
 public class MenuPrincipal {
 
     private Scanner t = new Scanner(System.in);
-    private TicketService ticketService = new TicketService();
+
+    ApplicationConfig config = new ApplicationConfig();
+    TicketService ticketService = config.ticketService();
 
     public void muestraMenu(){
         boolean salir = false;
@@ -84,12 +87,12 @@ public class MenuPrincipal {
         System.out.print("Nuevo estado (ABIERTO, EN_PROCESO, CERRADO, CANCELADO): ");
         EstadoOperacional estado = EstadoOperacional.valueOf(t.nextLine().toUpperCase().replace(" ", "_"));
 
-        boolean actualizado = ticketService.cambiarEstadodeTicket(id, estado);
-
-        if (actualizado)
-            System.out.println("Estado actualizado.");
-        else
-            System.out.println("Ticket no encontrado.");
+        try {
+            ticketService.cambiarEstadodeTicket(id, estado);
+            System.out.println("Estado actualizado");
+        }catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
 
     }
 
@@ -100,12 +103,12 @@ public class MenuPrincipal {
         System.out.print("Nueva prioridad (ALTA, MEDIA, BAJA): ");
         Prioridad prioridad = Prioridad.valueOf(t.nextLine().toUpperCase());
 
-        boolean actualizado = ticketService.cambiarPrioridadTicket(id, prioridad);
-
-        if (actualizado)
-            System.out.println("Prioridad actualizada.");
-        else
-            System.out.println("Ticket no encontrado.");
+        try {
+            ticketService.cambiarPrioridadTicket(id, prioridad);
+            System.out.println("Prioridad actualizado");
+        }catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private void mostrarEstadisticasUI(){
@@ -124,12 +127,12 @@ public class MenuPrincipal {
         System.out.print("ID ticket a eliminar: ");
         int id = Integer.parseInt(t.nextLine());
 
-        boolean eliminado = ticketService.eliminarTicket(id,usuarioActual);
-
-        if (eliminado)
-            System.out.println("Ticket eliminado lógicamente.");
-        else
-            System.out.println("No tienes permisos o ticket no existe.");
+        try {
+            ticketService.eliminarTicket(id,usuarioActual);
+            System.out.println("Ticket eliminado");
+        }catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
 
