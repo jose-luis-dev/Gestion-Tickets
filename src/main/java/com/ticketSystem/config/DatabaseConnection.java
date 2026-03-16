@@ -1,23 +1,21 @@
 package com.ticketSystem.config;
 
+import com.ticketSystem.exception.DatabaseException;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.SQLException;
 
 public class DatabaseConnection {
 
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/ticket_system";
-
-    private static final String USER = "root";
-    private static final String PASSWORD = "Usuario12";
-
     public static Connection getConnection() {
-
         try {
-            return DriverManager.getConnection(URL, USER, PASSWORD);
-        }catch (SQLException e){
-            throw new RuntimeException("Error conectando a MySQL", e);
+            return DriverManager.getConnection(
+                    DatabaseConfig.getUrl(),
+                    DatabaseConfig.getUser(),
+                    DatabaseConfig.getPassword()
+            );
+        } catch (Exception e){
+            throw new DatabaseException("Error connecting to database", e);
         }
     }
 }

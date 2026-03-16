@@ -1,0 +1,17 @@
+package com.ticketSystem.application;
+
+import com.ticketSystem.service.TicketService;
+
+import java.util.Map;
+
+public class TicketStatisticsUseCase {
+    private final TicketService ticketService;
+
+    public TicketStatisticsUseCase(TicketService ticketService){
+        this.ticketService = ticketService;
+    }
+
+    public Map<String, Integer> execute(){
+        return ticketService.obtenerEstadisticas();
+    }
+}
